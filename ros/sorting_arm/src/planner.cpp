@@ -46,6 +46,10 @@ public:
   bool move(const geometry_msgs::msg::Pose& goal, const std::string& planner, const std::string& label) {
     arm_.setStartState(state_);
     arm_.setPlannerId(planner);
+    // Straight-line moves need gentler scaling to stay inside the joint acceleration limits.
+    const bool straight = planner == "LIN";
+    arm_.setMaxVelocityScalingFactor(straight ? 0.4 : 0.9);
+    arm_.setMaxAccelerationScalingFactor(straight ? 0.25 : 0.6);
     arm_.setPoseTarget(goal, "panda_link8");
     MoveGroupInterface::Plan plan;
     if (arm_.plan(plan) != moveit::core::MoveItErrorCode::SUCCESS) {
@@ -95,8 +99,6 @@ int main(int argc, char** argv) {
 
   MoveGroupInterface arm(node, "panda_arm");
   arm.setPlanningPipelineId("pilz_industrial_motion_planner");
-  arm.setMaxVelocityScalingFactor(0.9);
-  arm.setMaxAccelerationScalingFactor(0.6);
   moveit::core::RobotState ready(arm.getRobotModel());
   ready.setToDefaultValues();
   ready.setToDefaultValues(ready.getJointModelGroup("panda_arm"), "ready");
