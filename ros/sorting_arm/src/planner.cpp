@@ -45,14 +45,26 @@ public:
   // Plan one motion from where the last one ended and append its points to the recording.
   bool move(const geometry_msgs::msg::Pose& goal, const std::string& planner, const std::string& label) {
     arm_.setStartState(state_);
-    arm_.setPlannerId(planner);
-    // Straight-line moves need gentler scaling to stay inside the joint acceleration limits.
-    const bool straight = planner == "LIN";
-    arm_.setMaxVelocityScalingFactor(straight ? 0.4 : 0.9);
-    arm_.setMaxAccelerationScalingFactor(straight ? 0.25 : 0.6);
     arm_.setPoseTarget(goal, "panda_link8");
     MoveGroupInterface::Plan plan;
-    if (arm_.plan(plan) != moveit::core::MoveItErrorCode::SUCCESS) {
+    // Straight-line moves need gentler scaling to stay inside the joint limits. If a line still
+    // breaks them, try slower, and as a last resort move joint to joint.
+    const bool straight = planner == "LIN";
+    bool planned = false;
+    for (const double slow : {1.0, 0.5, 0.25}) {
+      arm_.setPlannerId(planner);
+      arm_.setMaxVelocityScalingFactor((straight ? 0.4 : 0.9) * slow);
+      arm_.setMaxAccelerationScalingFactor((straight ? 0.25 : 0.6) * slow);
+      planned = arm_.plan(plan) == moveit::core::MoveItErrorCode::SUCCESS;
+      if (planned) break;
+    }
+    if (!planned && straight) {
+      arm_.setPlannerId("PTP");
+      planned = arm_.plan(plan) == moveit::core::MoveItErrorCode::SUCCESS;
+      if (planned) RCLCPP_WARN(rclcpp::get_logger("planner"), "used a joint move for '%s'", label.c_str());
+    }
+    if (!planned) {
+      RCLCPP_ERROR(rclcpp::get_logger("planner"), "planning failed at '%s'", label.c_str());
       return false;
     }
     const auto& trajectory = plan.trajectory.joint_trajectory;
