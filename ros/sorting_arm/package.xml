@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>sorting_arm</name>
+  <version>0.1.0</version>
+  <description>Plans a pick and drop for every item on the belt with MoveIt 2.</description>
+  <maintainer email="248355657+ashwinmohan710@users.noreply.github.com">Ashwin Mohan</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>moveit_ros_planning_interface</depend>
+  <exec_depend>moveit_resources_panda_moveit_config</exec_depend>
+  <exec_depend>pilz_industrial_motion_planner</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
