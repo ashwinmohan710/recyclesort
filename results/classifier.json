@@ -1,0 +1,19 @@
+{
+ "held_out_objects": 685,
+ "accuracy": 0.6321,
+ "always_guess_plastic": 0.4949,
+ "recall": {
+  "plastic": 0.761,
+  "metal": 0.607,
+  "paper": 0.509,
+  "glass": 0.269,
+  "other": 0.593
+ },
+ "objects_per_bin": {
+  "plastic": 339,
+  "metal": 84,
+  "paper": 114,
+  "glass": 67,
+  "other": 81
+ }
+}
